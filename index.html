@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EducateForex</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f9f9fb; /* Apple-like light grey */
+        }
+        #main-dashboard {
+            transition: filter 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            /* Removed gradient for a uniform background */
+        }
+        .topic-button {
+            background-color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid #e5e5e5;
+            border-radius: 32px; /* Squircle-like corners */
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        .topic-button:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.1);
+            border-color: #d0d0d0;
+        }
+        .topic-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1d1d1f;
+        }
+        .topic-emoji {
+            font-size: 36px;
+            margin-bottom: 1rem;
+            background-color: #f0f0f5;
+            padding: 12px;
+            border-radius: 18px;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .topic-description {
+            font-size: 15px;
+            color: #6e6e73;
+            line-height: 1.6;
+        }
+        .level-selector {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            width: max-content;
+            max-width: 90%;
+            background-color: rgba(240, 240, 245, 0.7); /* Light, semi-transparent background */
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 999px;
+            padding: 8px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: nowrap;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .level-selector button {
+            padding: 12px 24px;
+            border: none;
+            background-color: transparent;
+            color: #515154;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 999px;
+            font-size: 16px;
+            white-space: nowrap;
+        }
+        .level-selector button.active {
+            background-color: #ffffff;
+            color: #000000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        #modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 50;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        #modal-card {
+            background-color: rgba(249, 249, 251, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 32px;
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.2);
+            transform: scale(0.95);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            scrollbar-width: none; /* Firefox */
+        }
+        #modal-card::-webkit-scrollbar {
+            display: none; /* Safari and Chrome */
+        }
+        #modal-overlay.visible #modal-card {
+            transform: scale(1);
+            opacity: 1;
+        }
+        #main-dashboard.blurred {
+            filter: blur(20px);
+            transform: scale(0.98);
+        }
+        .analysis-section h3, .analysis-section h4 {
+            font-weight: 800;
+            font-size: 28px;
+            color: #1d1d1f;
+            margin-bottom: 12px;
+        }
+         .analysis-section h4 {
+            font-size: 22px;
+            color: #000000;
+            margin-top: 24px;
+            border-bottom: 1px solid #e5e5e5;
+            padding-bottom: 8px;
+        }
+        .analysis-section p, .analysis-section li {
+            font-size: 17px;
+            line-height: 1.8;
+            color: #333333;
+            margin-bottom: 1rem;
+        }
+        .visual {
+            background-color: #f0f0f5;
+            border: 1px solid #e5e5e5;
+            color: #1d1d1f;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-family: monospace;
+            white-space: pre-wrap;
+            font-size: 14px;
+        }
+        @media (max-width: 640px) {
+            .level-selector button {
+                padding: 8px 16px;
+                font-size: 14px;
+            }
+            #modal-card {
+                padding: 1.5rem;
+            }
+             .text-5xl { /* More responsive title for mobile */
+                font-size: 2.75rem;
+                line-height: 1.1;
+            }
+        }
+        @media (max-width: 420px) { /* New breakpoint for smaller phones */
+            .level-selector {
+                padding: 6px;
+            }
+            .level-selector button {
+                padding: 8px 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div id="main-dashboard">
+        <div class="container mx-auto p-6 md:p-12 pb-28">
+            <div class="text-center mb-12">
+                <h1 class="text-5xl md:text-8xl font-extrabold text-black" style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800;">EducateForex</h1>
+            </div>
+
+            <div id="main-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                <!-- Cards will be injected here by JavaScript -->
+            </div>
+        </div>
+        <div class="level-selector">
+            <button data-level="beginner" class="active">Beginner</button>
+            <button data-level="intermediate">Intermediate</button>
+            <button data-level="expert">Expert</button>
+            <button data-level="deepAnalysis">Deep Analysis</button>
+        </div>
+    </div>
+
+    <div id="modal-overlay">
+        <div id="modal-card">
+            <div id="page-content"></div>
+        </div>
+    </div>
+    
+    <script>
+        const data = {
+            en: {
+                title: "EducateForex",
+                levels: { beginner: "Beginner", intermediate: "Intermediate", expert: "Expert", deepAnalysis: "Deep Analysis" },
+                cards: [
+                    { id: 'trading-basics', emoji: '📊', title: 'Trading Basics', description: 'Understand the fundamental concepts of forex trading.' },
+                    { id: 'order-types', emoji: '🛒', title: 'Order Types', description: 'Learn about the different ways to enter and exit trades.' },
+                    { id: 'asset-info', emoji: 'ℹ️', title: 'Asset Information', description: 'Get the details on what you are trading.' },
+                    { id: 'market-moovers', emoji: '📰', title: 'Market Movers', description: 'Discover the key economic reports that move the market.' },
+                    { id: 'asset-classes', emoji: '🏛️', title: 'Asset Classes', description: 'Explore the different types of assets you can trade.' },
+                    { id: 'cfd', emoji: '📜', title: 'CFDs', description: 'Trade the price movement of assets without owning them.' }
+                ],
+                details: {
+                    'trading-basics': {
+                        title: 'Trading Basics  ',
+                        beginner: `<div class="analysis-section"><h3>What are Trading Basics?</h3><p>These are the essential tools you use to control your trades. Think of them as the gas pedal, brake, and steering wheel of your trading car.</p><h4>Leverage</h4><p>This is a tool that lets you control a large amount of money with a small deposit. It boosts your trading power.</p><div class="visual">Your Money [$100] + Broker's Loan [$2900] = Trading Power [$3000]</div><h4>Margin</h4><p>This is your small deposit required to use leverage. It's like a security deposit for the broker's loan.</p><div class="visual">To get the $2900 loan, you must provide $100 as a deposit (margin).</div><h4>Spread</h4><p>This is the main fee for placing a trade. It's the tiny difference between the buying and selling price.</p><div class="visual">Buy Price: $1.0851<br>Sell Price: $1.0850<br>Spread = 1 Pip (the small difference)</div></div>`,
+                        intermediate: `<div class="analysis-section"><h3>Core Mechanics of a Trade</h3><p>Understanding these mechanics is crucial for risk management and calculating the true cost of your trading activity.</p><h4>Leverage</h4><p>Leverage is expressed as a ratio, like 30:1. This means for every $1 of your own capital (margin), you can control $30 in the market. It amplifies profits from small price moves but also amplifies losses equally.</p><p><strong>Example:</strong> To control a $30,000 position in EUR/USD at 30:1 leverage, you need to provide $1,000 of your own money as margin.</p><h4>Margin</h4><p>Margin is the portion of your account equity set aside to open and maintain a trade. 'Used Margin' is the total margin for all open trades. 'Free Margin' is available to open new trades. A 'Margin Call' happens when your account equity falls too low to support your open trades, leading to automatic closure.</p><h4>Spread</h4><p>The spread is the difference between the bid (sell) and ask (buy) price, measured in 'pips'. Variable spreads are dynamic and will widen during major news events or when liquidity is low (like the start of the trading week), increasing your costs.</p><p><strong>Example:</strong> If EUR/USD has a spread of 0.5 pips, opening a 1 standard lot ($100,000) position instantly costs you $5.</p></div>`,
+                        expert: `<div class="analysis-section"><h3>Professional View of Trade Mechanics</h3><p>For experts, these concepts are not just definitions but variables in a complex risk equation.</p><h4>Effective Leverage vs. Notional Leverage</h4><p>A broker might offer 500:1 leverage (notional), but the true measure of your risk is 'Effective Leverage' (Total Value of Open Positions / Total Account Equity). Professionals aim to keep effective leverage low, often below 10:1, regardless of the broker's offering, to withstand market volatility.</p><h4>Margin as a Risk Metric</h4><p>The 'Margin Level %' ((Equity / Used Margin) x 100) is a critical health indicator for your account. A level below 100% means your equity no longer covers your margin deposit, and you are in immediate danger of a 'margin closeout' or forced liquidation by the broker.</p><h4>The Spread as a Performance Hurdle</h4><p>The spread is the primary barrier to profitability for short-term strategies. The cost of 'crossing the spread' repeatedly can erode or eliminate profits. This is why high-volume traders and institutions prioritize ECN/STP execution models that offer raw interbank spreads for a fixed commission, as this provides a more transparent and often lower cost structure.</p></div>`,
+                        deepAnalysis: `<div class="analysis-section"><h3>Section 2: The Mechanics of a Trade</h3><p>This section deconstructs the core financial mechanics that underpin every trade. Understanding these concepts is not merely academic; it is essential for managing risk and comprehending the true cost structure of trading.</p><h4>2.1. Leverage: The Double-Edged Sword of Amplified Trading Power</h4><p>Leverage is one of the most defining—and most dangerous—features of retail Forex and CFD trading. It is a mechanism that allows a trader to use borrowed capital from a broker to control a position in the market that is much larger than their own deposited funds. The leverage ratio expresses the magnitude of this borrowing. The 1:20 leverage shown in Image 1, for example, means that for every $1 of the trader's own money, they can control $20 worth of currency in the market.</p><p>The primary appeal of leverage is its ability to amplify potential profits. With 1:20 leverage, a modest 1% increase in the value of the underlying asset translates into a 20% profit on the trader's capital. However, this amplification is a double-edged sword: leverage magnifies losses to the exact same degree. The same 1% move against the trader's position results in a devastating 20% loss of their invested capital. This magnification effect is why leverage is the single greatest contributor to the rapid and substantial losses often experienced by novice traders.</p><h4>2.2. Margin: The Good Faith Deposit and the Perils of a Margin Call</h4><p>Margin and leverage are two sides of the same coin. While leverage allows for amplified position sizes, margin is the actual amount of the trader's own money required to open and maintain that leveraged position. It is not a transaction fee; rather, it should be thought of as a good faith deposit or collateral that the broker holds to cover potential losses.</p><p>The "Required Margin" of $7.61 shown in Image 1 is the specific amount of money from the trader's account that is set aside to open the 0.01 lot trade with 1:20 leverage. The relationship between margin and leverage is inverse: the higher the leverage, the lower the percentage of the position's total value that is required as margin. For a leverage ratio of 1:20, the margin requirement is 1/20, or 5% of the total trade value.</p><p>This system introduces a critical risk known as the Margin Call. As a trade moves against the trader, the losses are deducted from their account equity. If these losses accumulate to the point where the remaining equity falls below a certain threshold—the "maintenance margin"—the broker will issue a margin call. This is a demand for the trader to deposit more funds to bring the equity back up to the required level. If the trader fails to do so, or if the market moves too quickly, the broker will begin to automatically close the trader's open positions at the current market price. This forced liquidation, known as a "margin closeout," is designed to prevent the trader's account from falling into a negative balance and to protect the broker from losses.</p><h4>2.3. The Spread: Understanding the Intrinsic Cost of Every Trade</h4><p>Every financial market has a spread, which is the difference between the Bid price and the Ask price. The bid price is the price at which a trader can sell the base currency, and the ask price is the price at which they can buy it. The ask price is always slightly higher than the bid price.</p><p>This spread is the primary, and often least transparent, cost of trading. When a trader opens a position, they do so at a disadvantage. A buy trade is opened at the higher ask price, while the position's current value is marked to the lower bid price. This means every trade begins with an immediate, unrealized loss equal to the size of the spread. The market must move in the trader's favor by an amount equivalent to the spread just for the position to reach the break-even point.</p><h4>2.4. Holding Positions Overnight: A Deep Dive into Swap Rates</h4><p>Because the Forex market operates on a 24-hour cycle, a mechanism is needed to handle positions that are held open from one trading day to the next. This mechanism is the swap rate, also known as the rollover rate or overnight financing fee. The swap is the interest that is either paid or earned by a trader for holding a currency position overnight.</p><p>This interest calculation is based on the interest rate differential between the two currencies in the traded pair. When a trader buys a currency pair, they are conceptually buying the base currency and selling the quote currency. If the base currency has a higher central bank interest rate than the quote currency, the trader will generally earn a positive swap. Conversely, if they buy a currency with a lower interest rate, they will have to pay a negative swap. A peculiar feature of swap calculations is the triple swap. As seen in Image 2, "On Wednesday 3x swaps are charged." This is because Forex trades take two business days to settle (a T+2 settlement period). To account for the interest that would accrue over the weekend, the two days of weekend interest are charged or credited all at once on a single day, which is typically Wednesday.</p></div>`
+                    },
+                    'order-types': {
+                        title: 'Order Types 🛒',
+                        beginner: `<div class="analysis-section"><h3>What are Order Types?</h3><p>These are the different commands you can give your broker to manage your trades.</p><h4>Market Order</h4><p>The simplest command: "Buy or sell for me right now!" Use this when you want to get into the market immediately.</p><div class="visual">You -> [Click BUY] -> Broker -> Instantly in the trade at current price</div><h4>Pending Order</h4><p>A command to your broker to enter a trade for you later, but only if the price reaches a level you've chosen.</p><div class="visual">You -> "Buy for me IF price drops to $50" -> Broker waits...</div><h4>Stop-Loss & Take-Profit</h4><p>Your most important safety tools. A Stop-Loss is your emergency exit on a losing trade. A Take-Profit is your automatic exit on a winning trade.</p><div class="visual">Trade Entry: $100<br>Stop-Loss: $98 (Your max loss is $2)<br>Take-Profit: $105 (Your target profit is $5)</div></div>`,
+                        intermediate: `<div class="analysis-section"><h3>Strategic Use of Orders</h3><p>Understanding which order to use for a specific market scenario is a key trading skill.</p><h4>Market Order vs. Slippage</h4><p>A market order guarantees execution but not the price. During high volatility, the price you get can be different from the price you saw when you clicked the button. This difference is called 'slippage'.</p><h4>The Four Types of Pending Orders</h4><p>These are used to execute two main strategies: trading breakouts or trading reversals.</p><ul><li><strong>For Breakouts (Trading with momentum):</strong> Use a <strong>Buy Stop</strong> above the current price or a <strong>Sell Stop</strong> below it.</li><li><strong>For Reversals (Trading against momentum):</strong> Use a <strong>Buy Limit</strong> below the current price or a <strong>Sell Limit</strong> above it.</li></ul><p><strong>Example:</strong> If you think a stock will soar after it breaks a key resistance level at $105, you place a Buy Stop order at $105.10 to automatically enter the trade as it breaks out.</p></div>`,
+                        expert: `<div class="analysis-section"><h3>Expert Order Flow & Execution</h3><p>Professionals think about orders in terms of their impact on the market's liquidity.</p><h4>Liquidity Provision vs. Consumption</h4><p><strong>Limit Orders (Buy/Sell Limit, Take-Profit)</strong> are 'passive' orders that *provide* liquidity to the market by sitting on the order book, waiting to be filled. <strong>Stop and Market Orders</strong> are 'aggressive' orders that *consume* liquidity, executing immediately against available limit orders. This distinction is critical in understanding price formation.</p><h4>Stop Cascades and Hunting</h4><p>Because many traders place stop-loss orders at obvious technical levels (e.g., below a recent low), these areas become 'liquidity pools'. Large players can sometimes deliberately push the price to these levels to trigger a cascade of stop orders, allowing them to fill their large positions. An expert trader learns to place stops in less obvious locations to avoid being part of this targeted liquidity.</p></div>`,
+                        deepAnalysis: `<div class="analysis-section"><h3>Section 4: The Trader's Toolkit</h3><p>This section translates the interface elements into a practical toolkit, explaining not only what each order type is, but more importantly, why and when it should be used.</p><h4>4.1. Executing Your Strategy: Market Orders vs. Pending Orders</h4><p>A <strong>Market Order</strong> is an instruction to buy or sell immediately at the best available price. A <strong>Pending Order</strong> is an instruction to execute a trade only if the market reaches a specific, predetermined level.</p><h4>4.2. A Tactical Guide to Pending Orders</h4><p><strong>Buy Stop:</strong> Placed ABOVE the current price to enter a long position on a bullish breakout. Logic: Join upward momentum.</p><p><strong>Sell Stop:</strong> Placed BELOW the current price to enter a short position on a bearish breakdown. Logic: Capitalize on downward momentum.</p><p><strong>Buy Limit:</strong> Placed BELOW the current price to 'buy the dip' at a support level. Logic: Enter a long position at a more favorable price on a reversal.</p><p><strong>Sell Limit:</strong> Placed ABOVE the current price to 'sell the rally' at a resistance level. Logic: Enter a short position at a more advantageous price on a reversal.</p><h4>4.3. Your Financial Safety Net: Stop-Loss and Take-Profit Orders</h4><p>A <strong>Stop-Loss (SL)</strong> is a non-negotiable risk management tool to automatically close a trade at a predetermined loss level. A <strong>Take-Profit (TP)</strong> automatically closes a trade at a predetermined profit level to lock in gains.</p><h4>4.4. The Invisible Market: Understanding Microstructure and "Stop Hunting"</h4><p>Predictable placement of Stop-Loss orders by retail traders creates clusters of liquidity. Large players can deliberately push the price to these clusters in a practice known as 'stop hunting' to trigger a cascade of stop orders, providing the liquidity they need to fill their own large positions. This makes strategic stop placement crucial to avoid common liquidity traps.</p></div>`
+                    },
+                    'asset-info': {
+                        title: 'Asset Information ℹ️',
+                        beginner: `<div class="analysis-section"><h3>What Am I Trading?</h3><p>This information tells you the specifics of the instrument you are looking at.</p><h4>Currency Pair</h4><p>In Forex, you always trade currencies in pairs. The name, like EUR/USD, tells you which two currencies are being compared.</p><div class="visual">EUR / USD<br> |     |<br>Base  Quote</div><h4>Base & Quote Currency</h4><p>The first currency (EUR) is the 'base' and the one you are buying or selling. The second (USD) is the 'quote' and is what you use to value the base. A price of 1.08 means 1 Euro costs 1.08 US Dollars.</p><h4>Pip & Lot</h4><p>A 'pip' is the tiny unit of price change. A 'lot' is the size of your trade. These determine how much money you make or lose as the price moves.</p></div>`,
+                        intermediate: `<div class="analysis-section"><h3>Understanding Asset Specifications</h3><p>Every tradable instrument has unique characteristics you must know before trading.</p><h4>Currency Pair Categories</h4><ul><li><strong>Majors:</strong> Highly liquid pairs involving the US Dollar (e.g., EUR/USD, GBP/USD). They have the lowest trading costs (spreads).</li><li><strong>Minors (Crosses):</strong> Pairs of major currencies that don't include the USD (e.g., EUR/JPY, GBP/CAD).</li><li><strong>Exotics:</strong> A major currency paired with one from a smaller or emerging economy (e.g., USD/MXN). They are less liquid, more volatile, and have higher costs.</li></ul><h4>Calculating Pip Value</h4><p>The monetary value of a one-pip move. This is crucial for risk management. For a 0.10 lot (mini lot) trade on EUR/USD, one pip is worth $1. For a pair like USD/JPY, the pip value will fluctuate based on the current exchange rate.</p></div>`,
+                        expert: `<div class="analysis-section"><h3>Expert View of Asset Characteristics</h3><p>Professionals analyze asset specifications to determine which instruments are suitable for their specific strategies.</p><h4>Liquidity and Volatility Profiles</h4><p>Major pairs are suitable for strategies requiring high liquidity and low costs, like scalping. Exotic pairs, with their higher volatility and wider spreads, are unsuitable for short-term strategies but may be used for longer-term trend-following or carry trades where the spread cost is less significant relative to the potential profit target.</p><h4>The Forex Ecosystem</h4><p>The participants in the forex market determine its character. The market is dominated by 'real money' flows from corporations (hedging), investment funds (asset management), and central banks (reserve management). Retail speculators are a small part of the overall volume but can influence short-term price action. Understanding the motivations of the larger players provides a crucial context for market analysis.</p></div>`,
+                        deepAnalysis: `<div class="analysis-section"><h3>Section 1: The World of Forex</h3><p>This section establishes the essential groundwork for understanding the Forex market as a dynamic ecosystem.</p><h4>1.1. Demystifying the Foreign Exchange (Forex) Market</h4><p>The Forex market is the global marketplace for exchanging national currencies. With over $7 trillion in daily volume, it is the world's largest and most liquid financial market. It is decentralized, operating 24 hours a day, 5 days a week, electronically Over-the-Counter (OTC) through a global network of banks and traders.</p><h4>1.2. The Building Blocks: Understanding Currency Pairs (Base vs. Quote)</h4><p>Currencies are always traded in pairs. The <strong>Base Currency</strong> (first, e.g., EUR in EUR/USD) is the basis for the trade. The <strong>Quote Currency</strong> (second, e.g., USD) indicates how much is needed to buy one unit of the base. Pairs are categorized as Majors (with USD), Minors (crosses), and Exotics.</p><h4>1.3. The Language of the Market: Pips, Lots, and Point Value</h4><p>A <strong>Pip</strong> (Price Interest Point) is the smallest standard unit of price movement (e.g., 0.0001 for EUR/USD). A <strong>Lot</strong> is the standardized unit of trade size (Standard Lot: 100,000 units; Micro Lot: 1,000 units). Understanding lot sizes is crucial for risk management.</p><h4>1.4. The Players: Who Trades Forex and Why?</h4><p>Participants include <strong>Hedgers</strong> (corporations mitigating currency risk) and <strong>Speculators</strong> (traders aiming to profit from price fluctuations). Central banks and large hedge funds are also significant players.</p></div>`
+                    },
+                    'market-moovers': {
+                        title: 'Market Movers 📰',
+                        beginner: `<div class="analysis-section"><h3>What are Market Movers?</h3><p>These are scheduled news events that can cause big, fast moves in the market. They are the most important events on the economic calendar.</p><h4>Jobs Reports</h4><p>Tells us if the economy is creating jobs. More jobs = healthy economy = stronger currency.</p><div class="visual">Good Jobs Report  =>  :)  =>  USD Price ↑</div><h4>Inflation Reports (CPI)</h4><p>Tells us how fast prices are rising. High inflation often leads the central bank to raise interest rates, which makes the currency stronger.</p><div class="visual">High Inflation  =>  Interest Rates ↑  =>  USD Price ↑</div></div>`,
+                        intermediate: `<div class="analysis-section"><h3>Understanding Economic Data</h3><p>The market's reaction is not about whether the news is 'good' or 'bad', but how it compares to expectations.</p><h4>The 'Surprise' Factor</h4><p>Every major report comes with a 'consensus forecast' from economists. The market moves based on the difference between the actual number and this forecast. A big surprise leads to a big move.</p><p><strong>Example:</strong> If analysts expect 180k new jobs, but the report shows 250k, this is a large positive surprise and will likely cause the USD to rally sharply.</p><h4>Key Reports to Watch</h4><ul><li><strong>Non-Farm Payrolls (NFP):</strong> The main US jobs report.</li><li><strong>Consumer Price Index (CPI):</strong> The most-watched inflation gauge.</li><li><strong>Central Bank Meetings:</strong> Announcements on interest rates are the most powerful market movers.</li></ul></div>`,
+                        expert: `<div class="analysis-section"><h3>A Professional Approach to Fundamental Analysis</h3><p>Experts analyze data within the broader macroeconomic context and focus on forecasting central bank policy.</p><h4>Forward Guidance and Policy Divergence</h4><p>A central bank's statements about future policy ('forward guidance') are more important than current data. The primary driver of long-term currency trends is 'monetary policy divergence'—when one central bank is raising interest rates while another is cutting them.</p><h4>Reading Beyond the Headline</h4><p>Experts dissect the details of reports. In the NFP, Average Hourly Earnings is a critical wage inflation indicator. In the CPI, 'Core CPI' (excluding food & energy) is a better measure of the underlying inflation trend that the central bank focuses on.</p><p><strong>Example:</strong> The NFP headline number might be weak, but if wage growth is surprisingly strong, the currency could rally as the market prices in higher inflation and future rate hikes.</p></div>`,
+                        deepAnalysis: `<div class="analysis-section"><h3>Section 5: Reading the Economic Tea Leaves</h3><p>This section explains how to analyze economic data like a professional, understanding the context and market expectations that truly drive price movements.</p><h4>5.1. Why Economic News Moves Markets</h4><p>Markets rarely react to the data itself. Instead, they react to the <strong>surprise</strong>—the difference between the actual released data and the consensus forecast.</p><h4>5.2. The "Big Four" U.S. Reports</h4><p><strong>Non-Farm Payrolls (NFP):</strong> Premier indicator of U.S. labor market health. A stronger-than-expected number typically strengthens the U.S. dollar.</p><p><strong>Consumer Price Index (CPI):</strong> The most widely followed measure of consumer inflation. Higher CPI increases the probability of interest rate hikes, strengthening the currency.</p><p><strong>Producer Price Index (PPI):</strong> Measures wholesale inflation and is often a leading indicator for CPI.</p><p><strong>Personal Consumption Expenditures (PCE) Price Index:</strong> The Federal Reserve's preferred gauge of inflation, making it highly significant for monetary policy.</p><h4>5.3. The Ultimate Market Movers: Central Banks and Monetary Policy</h4><p>The reaction of the central bank is what ultimately matters most. Their primary tool is setting the benchmark interest rate. Raising rates typically strengthens a currency, while cutting rates weakens it. Official publications like the Fed's Monetary Policy Report are scrutinized for clues about future rate paths.</p></div>`
+                    },
+                    'asset-classes': {
+                        title: 'Asset Classes 🏛️',
+                        beginner: `<div class="analysis-section"><h3>What are Asset Classes?</h3><p>These are the main categories of things you can trade in financial markets.</p><h4>Currencies (Forex)</h4><p>Trading the money of different countries, like the Euro, US Dollar, or Japanese Yen.</p><h4>Indices</h4><p>Trading a representation of an entire stock market. For example, the S&P 500 represents the 500 largest companies in the US.</p><div class="visual">S&P 500 = [Apple + Microsoft + Amazon + ... 497 more]</div><h4>Commodities</h4><p>Trading physical raw materials.</p><div class="visual">Gold 👑, Silver 🥈, Oil 🛢️</div></div>`,
+                        intermediate: `<div class="analysis-section"><h3>Understanding Asset Class Relationships</h3><p>Different asset classes are interconnected and their relationships can give you clues about the market's mood.</p><h4>Inter-market Correlations</h4><p>The price of one asset can influence another. For example, since Canada is a major oil exporter, the Canadian Dollar (CAD) often strengthens when the price of oil rises.</p><h4>Risk-On vs. Risk-Off (RORO)</h4><p>This is the most important concept. It describes the overall market sentiment.</p><ul><li><strong>Risk-On:</strong> Investors are optimistic. They buy risky assets like Stocks, Indices, and high-yield currencies (AUD, NZD).</li><li><strong>Risk-Off:</strong> Investors are fearful. They sell risky assets and buy 'safe-haven' assets like Gold, the US Dollar (USD), and the Japanese Yen (JPY).</li></ul><p><strong>Example:</strong> During a global crisis (Risk-Off), you will often see the S&P 500 fall while Gold and the USD rise.</p></div>`,
+                        expert: `<div class="analysis-section"><h3>Professional Asset Allocation & Strategy</h3><p>Experts use inter-market analysis to gauge the dominant market narrative and position themselves accordingly.</p><h4>The Role of the Bond Market</h4><p>The bond market is often considered the 'smart money'. Rising government bond yields can signal that investors expect economic growth and inflation, which is often negative for stock prices but can be positive for the currency as it may precede interest rate hikes.</p><h4>Diagnosing the Market Regime</h4><p>An expert trader's first job is to determine the current market 'regime' (e.g., inflationary growth, deflationary recession, stagflation). The same news event will have a completely different impact on asset classes depending on the prevailing regime.</p><p><strong>Example:</strong> A strong jobs report during an inflationary period would be very bullish for the USD (as it confirms the need for rate hikes), but bearish for the S&P 500 (as higher rates hurt corporate profits). In a deflationary recession, the same report might be bullish for both, as it signals a potential recovery.</p></div>`,
+                        deepAnalysis: `<div class="analysis-section"><h3>Section 5.4: Inter-Market Analysis</h3><p>No financial market exists in a vacuum. Inter-market analysis is the study of the relationships between the four major asset classes: stocks, bonds, commodities, and currencies.</p><h4>Key Relationships:</h4><p><strong>Stocks vs. Bonds:</strong> Often compete for capital. Optimism favors stocks; pessimism favors the safety of bonds.</p><p><strong>Bonds vs. Commodities:</strong> Typically inverse. Rising commodity prices signal inflation, which is bad for bonds.</p><p><strong>U.S. Dollar vs. Commodities:</strong> A reliable inverse relationship. A stronger dollar makes commodities priced in USD more expensive, reducing demand.</p><h4>Risk-On / Risk-Off Sentiment</h4><p>This concept summarizes the prevailing market mood. In a "risk-on" environment, investors are optimistic and buy risky assets (stocks, commodity currencies). In a "risk-off" environment, fear dominates, and investors flee to "safe-haven" assets (U.S. bonds, USD, JPY, Gold).</p><h4>A Synthesized Approach</h4><p>An expert trader learns to diagnose the prevailing risk environment first, then assesses the economic data within that context. For example, in a 'Risk-On' climate, strong US data might boost riskier currencies more than the USD itself. In a 'Risk-Off' panic, that same strong data would make the USD the most attractive safe haven, causing it to rally sharply.</p></div>`
+                    },
+                    'cfd': {
+                        title: 'CFDs 📜',
+                        beginner: `<div class="analysis-section"><h3>What is a CFD?</h3><p>A CFD, or 'Contract for Difference', lets you trade on the price of an asset without ever owning it. It's a simple way to access many markets.</p><h4>How it Works</h4><p>You make a contract with a broker to pay the difference between an asset's opening price and its closing price. If you think the price will go up, you 'buy' a CFD. If you think it will go down, you 'sell' a CFD.</p><div class="visual">You buy a Tesla CFD at $180.<br>Price goes to $185.<br>You close the trade and profit on the $5 difference.</div><p>This allows you to trade thousands of instruments like stocks, indices, and commodities from one account.</p></div>`,
+                        intermediate: `<div class="analysis-section"><h3>CFD Mechanics and Risks</h3><p>A CFD is a derivative that mirrors the price of an underlying asset. Because it's a contract and not an ownership, it has unique features and risks.</p><h4>Going Long vs. Going Short</h4><p>CFDs make it equally easy to profit from falling markets ('going short') as from rising markets ('going long'). You are not limited to only buying low and selling high.</p><h4>Counterparty Risk</h4><p>A CFD is a contract between you and your broker. This means you are exposed to 'counterparty risk' – the risk that your broker could become insolvent and unable to pay out your profits. This is why choosing a broker regulated by a major authority (like the FCA or ASIC) is extremely important.</p><h4>Overnight Financing</h4><p>Since CFD positions don't expire, if you hold a trade open overnight, you will be charged or credited a small financing fee, similar to a forex swap.</p></div>`,
+                        expert: `<div class="analysis-section"><h3>The Business of CFDs</h3><p>Understanding how a CFD broker operates is crucial for an expert trader to navigate the environment effectively.</p><h4>The Broker's Model: A-Book vs. B-Book</h4><p>This is the most critical concept. An <strong>'A-Book'</strong> broker acts as an agent, passing your trade to the open market and profiting from a commission. Their interests are aligned with yours. A <strong>'B-Book'</strong> broker (or market maker) takes the other side of your trade. Your loss is their direct profit. This creates a fundamental conflict of interest. Most retail brokers operate a hybrid model, B-booking the majority of clients while A-booking a few successful ones.</p><h4>Regulatory Arbitrage & Investor Protection</h4><p>The CFD market is subject to strict regulation in major jurisdictions (e.g., Europe's ESMA, UK's FCA) to protect consumers from the risks of high leverage and the B-book model. These regulations include leverage caps and mandatory Negative Balance Protection. Understanding your broker's regulatory environment is a key part of due diligence.</p></div>`,
+                        deepAnalysis: `<div class="analysis-section"><h3>Section 3: Contracts for Difference (CFDs)</h3><p>This section provides a comprehensive overview of CFDs, which are central to the modern retail trading environment.</p><h4>3.1. What is a Contract for Difference? The Core Concepts</h4><p>A Contract for Difference (CFD) is a type of financial derivative. It is a formal agreement between an investor and a broker to exchange the difference in the value of an underlying financial asset between the time the contract is opened and the time it is closed.</p><p>The most crucial aspect of a CFD is that the trader never owns the underlying asset. Whether the CFD is on Apple stock, crude oil, or the S&P 500 index, the trader is not buying or selling the asset itself. Instead, they are purely speculating on the direction of its price movement. One of the main attractions of CFDs is their versatility, providing access to a vast array of global markets from a single trading account.</p><h4>3.2. A Comparative Analysis: CFDs vs. Futures vs. Traditional Investing</h4><p><strong>vs. Traditional Investing:</strong> The fundamental difference lies in ownership. A CFD trader has none of the rights of a shareholder (e.g., dividends, voting rights). The primary advantages are leverage and the simplicity of short selling.</p><p><strong>vs. Futures:</strong> Futures are standardized contracts traded on centralized exchanges with fixed sizes and expiry dates. CFDs are flexible OTC contracts with no expiry, but they incur overnight financing charges (swaps).</p><h4>3.3. Behind the Scenes: The Broker's Business Model (A-Book vs. B-Book)</h4><p><strong>A-Book (Agency model):</strong> The broker passes the trade to a liquidity provider, profiting from a commission or spread markup. The broker's interests are aligned with the trader's longevity.</p><p><strong>B-Book (Market Maker model):</strong> The broker takes the other side of the client's trade. The client's loss is the broker's direct profit, creating a significant conflict of interest.</p><h4>3.4. Navigating the Regulatory Maze: A Focus on ESMA and Investor Protection</h4><p>The high risks of CFDs have led to strict regulation. In Europe, the European Securities and Markets Authority (ESMA) has implemented rules to protect retail investors, including: Leverage Limits, Margin Close-Out Rule, Negative Balance Protection, Restriction on Incentives, and Standardized Risk Warnings.</p></div>`
+                    }
+                }
+            }
+        };
+    </script>
+    <script>
+        const mainDashboard = document.getElementById('main-dashboard');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalCard = document.getElementById('modal-card');
+        const mainGrid = document.getElementById('main-grid');
+        const pageContent = document.getElementById('page-content');
+        const levelSelector = document.querySelector('.level-selector');
+        const titleElement = document.querySelector('#main-dashboard h1');
+        
+        let currentLevel = 'beginner';
+
+        function renderDashboard() {
+            const langData = data.en;
+            titleElement.textContent = langData.title;
+
+            mainGrid.innerHTML = '';
+            if (langData.cards) {
+                langData.cards.forEach((card, index) => {
+                    const cardElement = document.createElement('button');
+                    cardElement.className = `topic-button`;
+                    cardElement.dataset.id = card.id;
+                    cardElement.innerHTML = `
+                        <div class="topic-emoji">${card.emoji}</div>
+                        <div>
+                            <h2 class="topic-title">${card.title}</h2>
+                            <p class="topic-description">${card.description}</p>
+                        </div>
+                    `;
+                    mainGrid.appendChild(cardElement);
+                });
+            }
+        }
+        
+        function showPage(cardId) {
+            const langData = data.en;
+            const detail = langData.details[cardId];
+            if (detail && detail[currentLevel]) {
+                pageContent.innerHTML = `
+                    <button id="modal-back-button" class="mb-6 bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-lg hover:bg-gray-300 transition">&larr; Return to Dashboard</button>
+                    <h2 class="text-5xl font-extrabold mb-10 text-center" style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; color: #1d1d1f;">${detail.title}</h2>
+                    <div>${detail[currentLevel]}</div>
+                `;
+                mainDashboard.classList.add('blurred');
+                modalOverlay.style.display = 'flex';
+                setTimeout(() => {
+                    modalOverlay.classList.add('visible');
+                }, 10);
+
+                document.getElementById('modal-back-button').addEventListener('click', hidePage);
+            }
+        }
+
+        function hidePage() {
+            mainDashboard.classList.remove('blurred');
+            modalOverlay.classList.remove('visible');
+            setTimeout(() => {
+                modalOverlay.style.display = 'none';
+            }, 400);
+        }
+
+        mainGrid.addEventListener('click', (e) => {
+            const card = e.target.closest('.topic-button');
+            if (card) {
+                showPage(card.dataset.id);
+            }
+        });
+        
+        levelSelector.addEventListener('click', (e) => {
+            const button = e.target.closest('button');
+            if (button) {
+                currentLevel = button.dataset.level;
+                levelSelector.querySelector('button.active').classList.remove('active');
+                button.classList.add('active');
+            }
+        });
+
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                hidePage();
+            }
+        });
+
+        // Initial render
+        renderDashboard();
+
+    </script>
+</body>
+</html>
